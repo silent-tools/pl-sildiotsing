@@ -2,7 +2,7 @@
 <html lang="et">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,7 +16,7 @@
   --bg:#0f1419; --card:#1a2028; --card2:#232b36; --line:#2f3946; --text:#eef1f5; --muted:#93a0b0;
   --accent:#3b82f6; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,"Segoe UI",system-ui,sans-serif}
 body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;gap:10px;padding:12px 16px 6px}
@@ -80,6 +80,14 @@ button:active{transform:scale(.98)}
 .toast{position:fixed;left:16px;right:16px;top:calc(10px + env(safe-area-inset-top));background:#14532d;color:#fff;border-radius:12px;padding:12px 14px;font-weight:600;display:none;z-index:40;text-align:center}
 .toast.on{display:block}
 .toast.err{background:#7f1d1d}
+.lbar{display:none;align-items:center;gap:10px;background:#1e293b;border:2px solid var(--accent);border-radius:12px;padding:10px 12px;margin:4px 0 6px}
+.lbar.on{display:flex}
+.lbar.old{background:#3a2a0a;border-color:var(--warn)}
+.lbar .t{flex:1;font-size:15px;line-height:1.3}
+.lbar .t b{font-size:20px}
+.lbar .t small{display:block;color:var(--muted);font-size:13px}
+.lbar.old .t small{color:var(--warn);font-weight:600}
+.lbar button{padding:8px 10px;font-size:14px;flex:none}
 footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
@@ -92,6 +100,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 
 <!-- OTSI -->
 <section class="view on" id="vOtsi">
+  <div class="lbar" id="lbar">
+    <div class="t" id="lbarT"></div>
+    <button id="lbarView">Vaata</button>
+    <button class="danger" id="lbarNew">Uus</button>
+  </div>
   <div class="srow">
     <input id="q" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Tehase tähis, triipkood või ERP kood" enterkeyhint="search">
     <button class="kb" id="kb">ABC</button>
@@ -125,7 +138,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
     <input class="fld" id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="nimi@prolift.ee">
     <p class="hint" style="margin-top:8px">Sellele aadressile läheb nimekiri. Jääb telefoni meelde.</p>
   </div>
-  <footer>PL_sildiotsing · v 30.11.2026 · Toomas Kalda, Pro Lift OÜ</footer>
+  <footer>PL_sildiotsing · v 07.12.2026 · Toomas Kalda, Pro Lift OÜ</footer>
 </section>
 
 <nav class="nav">
@@ -322,7 +335,15 @@ async function doAdd(){
 function renderList(){
   const labels = LIST.reduce((a, l) => a + l.q, 0);
   $("badge").style.display = LIST.length ? "inline-block" : "none";
-  $("badge").textContent = LIST.length;
+  $("badge").textContent = labels;
+  const lb = $("lbar");
+  if (LIST.length){
+    const t0 = Math.min.apply(null, LIST.map(l => l.t || Date.now()));
+    const d0 = new Date(t0), old = d0.toDateString() !== new Date().toDateString();
+    const when = (old ? d0.toLocaleDateString("et-EE") + " " : "täna ") + d0.toLocaleTimeString("et-EE", {hour:"2-digit", minute:"2-digit"});
+    $("lbarT").innerHTML = "Nimekirjas juba <b>" + labels + "</b> silti (" + LIST.length + " rida)<small>" + (old ? "⚠ Vana nimekiri, alustatud " : "Alustatud ") + when + "</small>";
+    lb.className = "lbar on" + (old ? " old" : "");
+  } else lb.className = "lbar";
   $("lSum").innerHTML = LIST.length ? "<b>" + LIST.length + "</b> rida · <b>" + labels + "</b> silti" : "Nimekiri on tühi.";
   ["btnMail","btnCopy","btnNew"].forEach(id => $(id).disabled = !LIST.length);
   $("lst").innerHTML = LIST.slice().reverse().map(l =>
@@ -332,7 +353,7 @@ function renderList(){
     + '<button class="q" data-act="q">' + l.q + '</button><button class="x" data-act="x" aria-label="Kustuta">×</button></div>'
   ).join("");
 }
-function listText(){ return LIST.map(l => l.kood + ";" + l.q + ";" + l.m.replace(/\s*[;\r\n\t]+\s*/g, ", ")).join("\n"); }
+function listText(){ return LIST.map(l => l.kood + ";" + l.q + ";" + l.m.replace(/\s*[;\r\n\t]+\s*/g, ", ")).join("\r\n"); }
 function sendMail(){
   const to = ($("mail").value || "").trim();
   if (!to){ toast("Sisesta seadetes oma e-post", true); go("vSet"); $("mail").focus(); return; }
@@ -395,6 +416,8 @@ $("lst").addEventListener("click", async e => {
 });
 $("btnMail").onclick = sendMail;
 $("btnCopy").onclick = copyList;
+$("lbarView").onclick = () => go("vList");
+$("lbarNew").onclick = () => $("btnNew").click();
 $("btnNew").onclick = async () => {
   if (!confirm("Alustan uut nimekirja. Praegused " + LIST.length + " rida kustutatakse. Kas oled kindel?")) return;
   LIST = []; await dset("list", LIST); renderList(); search(); toast("Nimekiri tühjendatud");
