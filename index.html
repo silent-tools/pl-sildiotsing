@@ -436,7 +436,7 @@ $("mail").addEventListener("change", () => { try{ localStorage.setItem(MAILKEY, 
   renderData(); renderList(); search();
   if (!M) go("vSet");
 })();
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).catch(() => {});
 </script>
 </body>
 </html>
