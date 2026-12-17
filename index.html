@@ -45,7 +45,7 @@ button:active{transform:scale(.98)}
 .it .inl{font-size:13px;color:var(--warn);margin-top:4px}
 .empty{color:var(--muted);text-align:center;padding:28px 10px}
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#121820;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:20}
-.nav button{flex:1;background:transparent;border:0;color:var(--muted);font-size:16px;font-weight:600;padding:12px 4px;border-radius:10px}
+.nav button{flex:1;background:transparent;border:0;color:var(--muted);font-size:15px;font-weight:600;padding:12px 4px;border-radius:10px}
 .nav button.on{color:#fff;background:var(--card2)}
 .badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--accent);color:#fff;font-size:13px;margin-left:4px}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:30;align-items:flex-end}
@@ -89,6 +89,22 @@ button:active{transform:scale(.98)}
 .lbar.old .t small{color:var(--warn);font-weight:600}
 .lbar button{padding:8px 10px;font-size:14px;flex:none}
 footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+.subt{display:flex;gap:8px;margin:4px 0 12px}
+.subt button{flex:1;font-weight:700;font-size:16px}
+.subt button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button{padding:12px 8px;font-size:16px;font-weight:600;min-height:54px}
+.grid button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.it.sel{border-color:var(--accent)}
+.bigid{font-size:60px;font-weight:900;text-align:center;letter-spacing:2px;color:#fff;background:#991b1b;border-radius:14px;padding:16px 6px;margin:8px 0 10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch}
+.chips button{flex:none;padding:8px 12px;font-size:14px;white-space:nowrap}
+.chips button.on,.row2 button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.li.pr.done{opacity:.6}
+.pbtn{flex:none;align-self:center;padding:12px 14px;font-size:16px;font-weight:700}
+.invwarn{background:#3a2a0a;border:2px solid var(--warn);border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:15px}
+h3.myh{font-size:15px;color:var(--muted);margin:22px 0 4px;font-weight:600}
+button:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -124,6 +140,46 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
   <div class="lst" id="lst"></div>
 </section>
 
+<!-- INVENTUUR -->
+<section class="view" id="vInv">
+  <div class="subt">
+    <button class="on" id="sRe">Registreeri</button>
+    <button id="sPr">Probleemid<span class="badge" id="prBadge" style="display:none">0</span></button>
+  </div>
+  <div id="sReV">
+    <div class="invwarn" id="invWarn" style="display:none">Inventuur on seadistamata. Ava <b>Seaded</b> ja sisesta oma tähed ning PIN.</div>
+    <label class="lbl">1. Ladu</label>
+    <div class="grid" id="ladud"></div>
+    <label class="lbl">2. Kaup</label>
+    <div id="kSel" style="display:none"></div>
+    <div id="kFind">
+      <div class="srow" style="position:static;padding-top:0">
+        <input id="iq" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Tehase tähis" enterkeyhint="search">
+        <button class="kb" id="ikb">ABC</button>
+      </div>
+      <div class="res" id="ires"></div>
+      <button id="btnUnk" style="width:100%;margin-top:8px">Ei leia — märgi tundmatuks</button>
+    </div>
+    <label class="lbl">3. Probleem</label>
+    <div class="grid" id="tyybid"></div>
+    <label class="lbl" id="imLbl" for="im">4. Märkus (vabatahtlik)</label>
+    <input class="fld" id="im" type="text" placeholder="nt mis kaup see võiks olla" enterkeyhint="done" autocomplete="off">
+    <button class="big primary" id="btnReg">Registreeri probleem</button>
+    <h3 class="myh" id="myHead">Minu viimased</h3>
+    <div class="lst" id="myLst" style="margin-top:6px"></div>
+  </div>
+  <div id="sPrV" style="display:none">
+    <div class="srow" style="position:static;padding-top:0">
+      <input id="pq" type="text" inputmode="numeric" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Otsi ID järgi, nt 14">
+      <button class="kb" id="pRef" aria-label="Uuenda">⟳</button>
+    </div>
+    <div class="chips" id="pLadu"></div>
+    <div class="row2"><button id="pOpen" class="on">Lahtised</button><button id="pDone">Tehtud</button></div>
+    <div class="hint" id="pInfo" style="margin-top:10px"></div>
+    <div class="lst" id="pLst"></div>
+  </div>
+</section>
+
 <!-- SEADED -->
 <section class="view" id="vSet">
   <div class="card">
@@ -138,12 +194,22 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
     <input class="fld" id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="nimi@prolift.ee">
     <p class="hint" style="margin-top:8px">Sellele aadressile läheb nimekiri. Jääb telefoni meelde.</p>
   </div>
-  <footer>PL_sildiotsing · v 07.12.2026 · Toomas Kalda, Pro Lift OÜ</footer>
+  <div class="card">
+    <h2>Inventuur</h2>
+    <label class="lbl" for="iPfx" style="margin-top:4px">Minu tähed (ID ette, 2–4 tähte)</label>
+    <input class="fld" id="iPfx" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="nt TK" maxlength="4">
+    <label class="lbl" for="iPin">PIN</label>
+    <input class="fld" id="iPin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="saad inventuurijuhilt">
+    <button class="big primary" id="iSave">Salvesta</button>
+    <div id="iSetSt" style="margin-top:8px"></div>
+  </div>
+  <footer>PL_sildiotsing · v 17.12.2026 v1 · Toomas Kalda, Pro Lift OÜ</footer>
 </section>
 
 <nav class="nav">
   <button class="on" data-v="vOtsi">Otsi</button>
   <button data-v="vList">Nimekiri<span class="badge" id="badge" style="display:none">0</span></button>
+  <button data-v="vInv">Inventuur</button>
   <button data-v="vSet">Seaded</button>
 </nav>
 
@@ -164,6 +230,29 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
     <input class="fld" id="aM" type="text" placeholder="nt riiul B3, silt kulunud" enterkeyhint="done" autocomplete="off">
     <button class="big primary" id="btnAdd">Lisa nimekirja</button>
     <button class="big" id="btnCancel" style="background:transparent">Tühista</button>
+  </div>
+</div>
+
+<!-- ID KLEEPSULE -->
+<div class="sheet" id="idSheet">
+  <div class="box">
+    <div class="hint" style="text-align:center;font-size:17px">Kirjuta punasele kleepsule</div>
+    <div class="bigid" id="idBig"></div>
+    <div class="meta" id="idInfo" style="text-align:center"></div>
+    <div class="hint" id="idQ" style="text-align:center;margin-top:10px"></div>
+    <button class="big primary" id="idOk">Kirjutasin, edasi</button>
+  </div>
+</div>
+
+<!-- TEHTUD (ei ole ERP-s) -->
+<div class="sheet" id="dSheet">
+  <div class="box">
+    <div class="tn" id="dId"></div>
+    <div class="meta" id="dInfo"></div>
+    <label class="lbl" for="dK">Uus ERP kood (vabatahtlik)</label>
+    <input class="fld" id="dK" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done">
+    <button class="big primary" id="dOk">Märgi tehtuks</button>
+    <button class="big" id="dCancel" style="background:transparent">Tühista</button>
   </div>
 </div>
 
@@ -249,7 +338,7 @@ async function loadFile(f){
     await dset("master", M);
     toast("Masterfail laaditud: " + rows.length.toLocaleString("et-EE") + " kaupa");
     renderData();
-    search();
+    search(); if (typeof isearch === "function") isearch();
   }catch(e){
     toast(e.message, true);
     renderData();
@@ -270,10 +359,9 @@ function renderData(){
 }
 
 // ---------- otsing ----------
-function search(){
-  const raw = $("q").value; const qn = norm(raw);
-  if (!M){ $("res").innerHTML = '<div class="empty">Masterfail on laadimata.<br><br><button class="primary" onclick="go(\'vSet\')">Mine seadetesse</button></div>'; return []; }
-  if (!qn){ $("res").innerHTML = ""; lastRes = []; return []; }
+function findRows(raw){
+  const qn = norm(raw);
+  if (!M || !qn) return [];
   const nameQ = raw.trim().toUpperCase(); const hasLetters = /[A-ZÄÖÜÕ]/.test(qn);
   const out = [];
   for (let i = 0; i < IDX.length; i++){
@@ -289,6 +377,13 @@ function search(){
     if (s) out.push({i, s, f});
   }
   out.sort((a, b) => b.s - a.s || M.rows[a.i][3].localeCompare(M.rows[b.i][3]));
+  return out;
+}
+function search(){
+  const raw = $("q").value; const qn = norm(raw);
+  if (!M){ $("res").innerHTML = '<div class="empty">Masterfail on laadimata.<br><br><button class="primary" onclick="go(\'vSet\')">Mine seadetesse</button></div>'; return []; }
+  if (!qn){ $("res").innerHTML = ""; lastRes = []; return []; }
+  const out = findRows(raw);
   lastRes = out;
   const show = out.slice(0, 40);
   if (!show.length){ $("res").innerHTML = '<div class="empty">Vastet ei leitud.</div>'; return out; }
@@ -426,6 +521,259 @@ $("btnLoad").onclick = () => $("fileIn").click();
 $("fileIn").addEventListener("change", e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ""; });
 $("mail").addEventListener("change", () => { try{ localStorage.setItem(MAILKEY, $("mail").value.trim()); }catch(e){} });
 
+// ================= INVENTUUR =================
+// Apps Scripti veebirakenduse aadress (Juuruta → Veebirakendus → URL). Kleebi jutumärkide vahele.
+const INV_URL = "https://script.google.com/macros/s/AKfycbwVYwyWr1AXYnIsL9FQkr5o7GoXqH-6zqjHACH5I3g7xpu3i-2_H_vwjOnPv4RpXcSD/exec";
+const LADUD = ["Hüdroladu I K", "Hüdroladu II K", "Poldiladu", "Ladu 4", "Ladu 5 I korrus", "Ladu 5 II korrus", "Uus ladu"];
+const TYYBID = ["Koodita", "Kood ei loe", "Ei ole ERP-s", "Muu"];
+const LADUKEY = "PL_SO_ladu";
+const RE_PFX = /^[A-ZÕÄÖÜ]{2,4}$/;
+
+let INV = null;        // {prefix, pin, dev, n}
+let MY = [];           // oma registreeringud [{id,t,ladu,tnr,nimi,kood,tyyp,m,by,sent,err}]
+let PR = null;         // serveri nimekiri
+let PRt = 0;           // viimane uuendus
+let reg = {ladu:"", item:null, tyyp:""};
+let pf = {ladu:"", done:false};
+let sub = "re";
+let flushing = false;
+
+const pad3 = n => String(n).padStart(3, "0");
+const fmtT = t => t ? new Date(t).toLocaleTimeString("et-EE", {hour:"2-digit", minute:"2-digit"}) : "";
+const fmtDT = t => { if (!t) return ""; const d = new Date(t); return (d.toDateString() === new Date().toDateString() ? "täna" : d.toLocaleDateString("et-EE")) + " " + fmtT(t); };
+const invReady = () => !!(INV_URL && INV && INV.prefix && INV.pin && INV.n != null);
+
+async function api(action, data){
+  if (!INV_URL) throw new Error("Serveri aadress on tööriistas seadistamata");
+  const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 20000);
+  let r;
+  try{
+    r = await fetch(INV_URL, {method:"POST", body:JSON.stringify(Object.assign({action, pin:(INV && INV.pin) || "", dev:INV.dev}, data || {})), signal:ac.signal, redirect:"follow"});
+  }catch(e){ throw new Error("Ühendus puudub"); }
+  finally{ clearTimeout(to); }
+  let j; try{ j = await r.json(); }catch(e){ throw new Error("Server vastas valesti (" + r.status + ")"); }
+  if (!j.ok) throw new Error(j.err || "Serveri viga");
+  return j;
+}
+
+// ---------- seaded ----------
+function renderInvSet(){
+  let s;
+  if (!INV_URL) s = "<p style='color:var(--err)'>Serveri aadress on tööriistas seadistamata — anna Toomasele teada.</p>";
+  else if (invReady()) s = "<p>Seadistatud: <b>" + esc(INV.prefix) + "</b> · järgmine ID <b>" + esc(INV.prefix) + "-" + pad3(INV.n + 1) + "</b></p>";
+  else s = "<p style='color:var(--warn)'>Sisesta oma tähed ja PIN ning vajuta Salvesta.</p>";
+  $("iSetSt").innerHTML = s;
+}
+async function saveInvSet(){
+  const p = $("iPfx").value.trim().toUpperCase(); const pin = $("iPin").value.trim();
+  if (!RE_PFX.test(p)){ toast("Tähed: 2–4 tähte, nt TK", true); $("iPfx").focus(); return; }
+  if (!pin){ toast("Sisesta PIN", true); $("iPin").focus(); return; }
+  if (MY.some(r => !r.sent) && INV && INV.prefix && INV.prefix !== p){ toast("Enne tähtede vahetamist peavad ootel probleemid ära minema", true); return; }
+  const prev = INV ? Object.assign({}, INV) : null;
+  INV = {prefix:p, pin, dev:(prev && prev.dev) || ("d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), n:(prev && prev.prefix === p) ? prev.n : null};
+  $("iSave").disabled = true; $("iSetSt").innerHTML = "<p>Kontrollin…</p>";
+  try{
+    let j;
+    try{ j = await api("claim", {prefix:p}); }
+    catch(e){
+      if (e.message !== "taken") throw e;
+      if (!confirm("Tähed " + p + " on juba teise telefoni kasutuses.\n\nKas see oled sina (nt telefoni mälu tühjendati)? Kui ei, vali muud tähed.")){ throw new Error("Vali muud tähed"); }
+      j = await api("claim", {prefix:p, force:true});
+    }
+    INV.n = Math.max(INV.n || 0, j.max || 0);
+    await dset("inv", INV);
+    toast("Salvestatud: " + p);
+  }catch(e){
+    INV = prev;
+    toast(e.message === "Vale PIN" ? "Vale PIN" : e.message, true);
+  }
+  $("iSave").disabled = false;
+  renderInvSet(); renderReg();
+}
+
+// ---------- registreerimine ----------
+function renderReg(){
+  $("invWarn").style.display = invReady() ? "none" : "block";
+  $("ladud").innerHTML = LADUD.map(l => '<button data-l="' + esc(l) + '"' + (reg.ladu === l ? ' class="on"' : '') + '>' + esc(l) + '</button>').join("");
+  $("tyybid").innerHTML = TYYBID.map(t => '<button data-t="' + esc(t) + '"' + (reg.tyyp === t ? ' class="on"' : '') + '>' + esc(t) + '</button>').join("");
+  if (reg.item){
+    const it = reg.item;
+    $("kSel").innerHTML = '<div class="it sel"><div class="tn">' + esc(it.unk ? "Tundmatu" : (it.tnr || "—")) + '</div>'
+      + '<div class="nm">' + esc(it.unk ? (it.q ? "Otsiti: " + it.q : "Kaupa ei leitud") : it.nimi) + '</div>'
+      + (it.unk ? "" : '<div class="meta"><span>ERP ' + esc(it.kood) + '</span></div>')
+      + '<button id="kChg" style="margin-top:8px">Muuda</button></div>';
+    $("kSel").style.display = "block"; $("kFind").style.display = "none";
+  } else { $("kSel").style.display = "none"; $("kFind").style.display = "block"; }
+  const muu = reg.tyyp === "Muu";
+  $("imLbl").textContent = "4. Märkus" + (muu ? " (kohustuslik, kuna tüüp on Muu)" : " (vabatahtlik)");
+  $("imLbl").style.color = muu ? "var(--warn)" : "";
+  $("btnReg").disabled = !invReady();
+  renderMy();
+}
+function isearch(){
+  const raw = $("iq").value;
+  if (!M){ $("ires").innerHTML = '<div class="hint">Masterfail on laadimata — saad märkida ainult tundmatuks.</div>'; return []; }
+  const out = findRows(raw);
+  if (!norm(raw)){ $("ires").innerHTML = ""; return out; }
+  const show = out.slice(0, 15);
+  $("ires").innerHTML = !show.length ? '<div class="empty" style="padding:12px">Vastet ei leitud.</div>'
+    : (out.length > 15 ? '<div class="hint">Näitan 15 / ' + out.length + '. Täpsusta.</div>' : "")
+    + show.map(o => { const r = M.rows[o.i];
+      return '<div class="it" data-i="' + o.i + '"><div class="tn">' + esc(r[3] || "—") + '</div><div class="nm">' + esc(r[1]) + '</div><div class="meta"><span>ERP ' + esc(r[0]) + '</span></div></div>'; }).join("");
+  return out;
+}
+function pickItem(i){ const r = M.rows[i]; reg.item = {kood:r[0], nimi:r[1], tnr:r[3]}; $("iq").value = ""; $("ires").innerHTML = ""; renderReg(); }
+function pickUnk(){ reg.item = {unk:true, q:$("iq").value.trim()}; $("iq").value = ""; $("ires").innerHTML = ""; renderReg(); }
+
+async function doReg(){
+  if (!invReady()){ toast("Seadista enne tähed ja PIN (Seaded)", true); return; }
+  if (!reg.ladu){ toast("Vali ladu", true); return; }
+  if (!reg.item){ toast("Otsi kaup või märgi tundmatuks", true); $("iq").focus(); return; }
+  if (!reg.tyyp){ toast("Vali probleemi tüüp", true); return; }
+  let m = $("im").value.trim();
+  if (reg.tyyp === "Muu" && !m){ toast("Tüübi Muu puhul kirjuta märkus", true); $("im").focus(); return; }
+  const it = reg.item;
+  if (it.unk && it.q) m = "Otsiti: " + it.q + (m ? " · " + m : "");
+  INV.n += 1;
+  if (!(await dset("inv", INV))){ INV.n -= 1; return; }
+  const rec = {id:INV.prefix + "-" + pad3(INV.n), t:Date.now(), ladu:reg.ladu, tnr:it.unk ? "" : it.tnr, nimi:it.unk ? "TUNDMATU" : it.nimi, kood:it.unk ? "" : it.kood, tyyp:reg.tyyp, m, by:INV.prefix, sent:false};
+  MY.unshift(rec); if (MY.length > 300) MY = MY.filter((r, i) => i < 300 || !r.sent);
+  await dset("invmy", MY);
+  $("idBig").textContent = rec.id;
+  $("idInfo").textContent = reg.ladu + " · " + (it.unk ? "Tundmatu" : (it.tnr || it.kood)) + " · " + reg.tyyp;
+  $("idQ").textContent = "Saadan…"; $("idQ").style.color = "";
+  $("idSheet").classList.add("on");
+  reg.item = null; reg.tyyp = ""; $("im").value = "";
+  renderReg();
+  await flush();
+  const now = MY.find(r => r.id === rec.id);
+  $("idQ").textContent = now && now.sent ? "✓ Saadetud" : "Ühendust pole — jääb telefoni ootele ja saadetakse ise, kui levi tagasi tuleb. ID kehtib, kirjuta see kleepsule.";
+  $("idQ").style.color = now && now.sent ? "var(--ok)" : "var(--warn)";
+}
+async function flush(){
+  if (flushing || !invReady()) return; flushing = true;
+  try{
+    const q = MY.filter(r => !r.sent).reverse();
+    for (const r of q){
+      try{ const x = Object.assign({}, r); delete x.sent; delete x.err; await api("add", {rec:x}); r.sent = true; r.err = ""; }
+      catch(e){ r.err = e.message; if (e.message === "Vale PIN") toast("Vale PIN — kontrolli seadeid", true); break; }
+      await dset("invmy", MY);
+    }
+    await dset("invmy", MY);
+  } finally { flushing = false; renderMy(); }
+}
+function renderMy(){
+  const wait = MY.filter(r => !r.sent).length;
+  $("myHead").innerHTML = "Minu viimased" + (wait ? ' · <span style="color:var(--warn)">' + wait + ' ootel</span> <button id="myRetry" style="padding:4px 10px;font-size:14px">Saada uuesti</button>' : "");
+  $("myLst").innerHTML = MY.slice(0, 15).map(r =>
+    '<div class="li"><div class="main"><div class="tn">' + esc(r.id) + ' <span style="font-size:13px;font-weight:600;color:' + (r.sent ? "var(--ok)" : "var(--warn)") + '">' + (r.sent ? "✓ saadetud" : "ootel") + '</span></div>'
+    + '<div class="nm">' + esc(r.tnr || r.nimi) + ' · ' + esc(r.tyyp) + '</div>'
+    + '<div class="meta">' + esc(r.ladu) + ' · ' + fmtDT(r.t) + (r.sent || !r.err ? "" : ' · ' + esc(r.err)) + '</div></div></div>'
+  ).join("") || '<div class="hint">Siia tulevad sinu registreeritud probleemid.</div>';
+}
+
+// ---------- probleemid ----------
+async function loadPR(quiet){
+  if (!invReady()){ $("pInfo").textContent = "Seadista enne tähed ja PIN (Seaded)."; return; }
+  if (!quiet) $("pInfo").textContent = "Laen…";
+  try{ const j = await api("list"); PR = j.rows; PRt = Date.now(); }
+  catch(e){ $("pInfo").innerHTML = '<span style="color:var(--err)">Ei saanud nimekirja: ' + esc(e.message) + '</span>' + (PR ? " · näitan " + fmtT(PRt) + " seisu" : ""); renderPR(true); return; }
+  renderPR();
+}
+function renderPR(keepInfo){
+  const all = PR || [];
+  const open = all.filter(r => !r.done);
+  $("prBadge").style.display = PR ? "inline-block" : "none"; $("prBadge").textContent = open.length;
+  const cnt = l => all.filter(r => !r.done && r.ladu === l).length;
+  $("pLadu").innerHTML = ['<button data-l=""' + (pf.ladu === "" ? ' class="on"' : '') + '>Kõik (' + open.length + ')</button>']
+    .concat(LADUD.map(l => '<button data-l="' + esc(l) + '"' + (pf.ladu === l ? ' class="on"' : '') + '>' + esc(l) + ' (' + cnt(l) + ')</button>')).join("");
+  $("pOpen").classList.toggle("on", !pf.done); $("pDone").classList.toggle("on", pf.done);
+  const q = norm($("pq").value);
+  let rows = all.filter(r => r.done === pf.done && (!pf.ladu || r.ladu === pf.ladu));
+  if (q) rows = rows.filter(r => norm(r.id).includes(q) || norm(r.id.replace(/^\D+-0*/, "")) === q);
+  rows.sort((a, b) => pf.done ? (b.doneT || 0) - (a.doneT || 0) : (a.t || 0) - (b.t || 0));
+  if (!keepInfo) $("pInfo").textContent = PR ? (pf.done ? "Tehtud: " : "Lahtisi: ") + rows.length + " · uuendatud " + fmtT(PRt) : "";
+  $("pLst").innerHTML = rows.map(r =>
+    '<div class="li pr' + (r.done ? " done" : "") + '" data-id="' + esc(r.id) + '"><div class="main">'
+    + '<div class="tn">' + esc(r.id) + ' <span style="font-size:14px;font-weight:600;color:var(--warn)">' + esc(r.tyyp) + '</span></div>'
+    + '<div class="nm"><b>' + esc(r.tnr || "") + '</b>' + (r.tnr ? " · " : "") + esc(r.nimi) + '</div>'
+    + (r.m ? '<div class="m">' + esc(r.m) + '</div>' : "")
+    + '<div class="meta">' + esc(r.ladu) + (r.kood ? ' · ERP ' + esc(r.kood) : "") + ' · ' + fmtDT(r.t)
+    + (r.done ? ' · tehtud ' + fmtDT(r.doneT) + (r.doneBy ? " (" + esc(r.doneBy) + ")" : "") + (r.uusKood ? " · uus ERP " + esc(r.uusKood) : "") : "") + '</div></div>'
+    + (r.done ? '<button class="pbtn" data-act="undo">Võta tagasi</button>' : '<button class="pbtn primary" data-act="done">Tehtud</button>')
+    + '</div>').join("") || '<div class="empty">' + (PR ? (pf.done ? "Tehtuid pole." : "Lahtisi probleeme pole.") : "") + '</div>';
+}
+let dCur = null;
+async function setDone(id, done, uusKood){
+  try{
+    await api("done", {id, done, uusKood:uusKood || "", by:INV.prefix});
+    const r = PR && PR.find(x => x.id === id);
+    if (r){ r.done = done; r.doneT = done ? Date.now() : null; r.doneBy = done ? INV.prefix : ""; r.uusKood = done ? (uusKood || r.uusKood) : ""; }
+    toast(id + (done ? " tehtud" : " jälle lahtine"));
+    renderPR();
+  }catch(e){ toast("Ei õnnestunud: " + e.message, true); }
+}
+function goSub(s){
+  sub = s;
+  $("sRe").classList.toggle("on", s === "re"); $("sPr").classList.toggle("on", s === "pr");
+  $("sReV").style.display = s === "re" ? "block" : "none"; $("sPrV").style.display = s === "pr" ? "block" : "none";
+  if (s === "pr") loadPR();
+}
+
+// ---------- sündmused ----------
+$("sRe").onclick = () => goSub("re");
+$("sPr").onclick = () => goSub("pr");
+$("ladud").addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if (!b) return; reg.ladu = b.dataset.l; try{ localStorage.setItem(LADUKEY, reg.ladu); }catch(x){} renderReg(); });
+$("tyybid").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (!b) return; reg.tyyp = b.dataset.t; renderReg(); if (reg.tyyp === "Muu") $("im").focus(); });
+$("kSel").addEventListener("click", e => { if (e.target.id === "kChg"){ reg.item = null; renderReg(); $("iq").focus(); } });
+let ist; $("iq").addEventListener("input", () => { clearTimeout(ist); ist = setTimeout(isearch, 150); });
+$("iq").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return; e.preventDefault(); clearTimeout(ist);
+  const out = isearch(); const top = out.filter(o => o.s >= 95);
+  if (top.length === 1) pickItem(top[0].i); else if (out.length === 1) pickItem(out[0].i);
+  $("iq").blur();
+});
+$("ikb").onclick = () => { const q = $("iq"); const num = q.getAttribute("inputmode") === "numeric"; q.setAttribute("inputmode", num ? "text" : "numeric"); $("ikb").textContent = num ? "123" : "ABC"; q.blur(); setTimeout(() => q.focus(), 30); };
+$("ires").addEventListener("click", e => { const it = e.target.closest(".it"); if (it) pickItem(+it.dataset.i); });
+$("btnUnk").onclick = pickUnk;
+$("btnReg").onclick = doReg;
+$("idOk").onclick = () => { $("idSheet").classList.remove("on"); window.scrollTo(0, 0); };
+$("myHead").addEventListener("click", e => { if (e.target.id === "myRetry") flush(); });
+$("pRef").onclick = () => loadPR();
+$("pq").addEventListener("input", () => renderPR());
+$("pOpen").onclick = () => { pf.done = false; renderPR(); };
+$("pDone").onclick = () => { pf.done = true; renderPR(); };
+$("pLadu").addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if (!b) return; pf.ladu = b.dataset.l; renderPR(); });
+$("pLst").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const id = b.closest(".li").dataset.id; const r = PR && PR.find(x => x.id === id); if (!r) return;
+  if (b.dataset.act === "undo"){ if (confirm("Märgin " + id + " uuesti lahtiseks?")) setDone(id, false); return; }
+  if (r.tyyp === "Ei ole ERP-s"){
+    dCur = id; $("dId").textContent = id; $("dInfo").textContent = r.ladu + " · " + (r.tnr || r.nimi) + (r.m ? " · " + r.m : ""); $("dK").value = "";
+    $("dSheet").classList.add("on"); setTimeout(() => $("dK").focus(), 50); return;
+  }
+  setDone(id, true);
+});
+$("dOk").onclick = () => { const id = dCur; $("dSheet").classList.remove("on"); if (id) setDone(id, true, $("dK").value.trim()); dCur = null; };
+$("dCancel").onclick = () => { $("dSheet").classList.remove("on"); dCur = null; };
+$("iSave").onclick = saveInvSet;
+$("iPfx").addEventListener("input", () => { const v = $("iPfx").value.toUpperCase().replace(/[^A-ZÕÄÖÜ]/g, "").slice(0, 4); if (v !== $("iPfx").value) $("iPfx").value = v; });
+window.addEventListener("online", flush);
+setInterval(() => { if (MY.some(r => !r.sent)) flush(); }, 30000);
+setInterval(() => { if (sub === "pr" && $("vInv").classList.contains("on") && document.visibilityState === "visible") loadPR(true); }, 60000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ flush(); if (sub === "pr" && $("vInv").classList.contains("on")) loadPR(true); } });
+
+async function initInv(){
+  INV = (await dget("inv")) || null;
+  MY = (await dget("invmy")) || [];
+  try{ reg.ladu = localStorage.getItem(LADUKEY) || ""; }catch(e){}
+  if (LADUD.indexOf(reg.ladu) < 0) reg.ladu = "";
+  $("iPfx").value = (INV && INV.prefix) || "";
+  $("iPin").value = (INV && INV.pin) || "";
+  renderInvSet(); renderReg();
+  flush();
+}
+
 // ---------- käivitus ----------
 (async () => {
   try{ $("mail").value = localStorage.getItem(MAILKEY) || ""; }catch(e){}
@@ -434,6 +782,7 @@ $("mail").addEventListener("change", () => { try{ localStorage.setItem(MAILKEY, 
   if (M && M.rows){ buildIdx(); } else M = null;
   LIST = (await dget("list")) || [];
   renderData(); renderList(); search();
+  await initInv();
   if (!M) go("vSet");
 })();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).catch(() => {});
