@@ -203,7 +203,7 @@ button:disabled{opacity:.45}
     <button class="big primary" id="iSave">Salvesta</button>
     <div id="iSetSt" style="margin-top:8px"></div>
   </div>
-  <footer>PL_sildiotsing · v 17.12.2026 v1 · Toomas Kalda, Pro Lift OÜ</footer>
+  <footer>PL_sildiotsing · v 17.12.2026 v2 · Toomas Kalda, Pro Lift OÜ</footer>
 </section>
 
 <nav class="nav">
@@ -524,7 +524,8 @@ $("mail").addEventListener("change", () => { try{ localStorage.setItem(MAILKEY, 
 // ================= INVENTUUR =================
 // Apps Scripti veebirakenduse aadress (Juuruta → Veebirakendus → URL). Kleebi jutumärkide vahele.
 const INV_URL = "https://script.google.com/macros/s/AKfycbwVYwyWr1AXYnIsL9FQkr5o7GoXqH-6zqjHACH5I3g7xpu3i-2_H_vwjOnPv4RpXcSD/exec";
-const LADUD = ["Hüdroladu I K", "Hüdroladu II K", "Poldiladu", "Ladu 4", "Ladu 5 I korrus", "Ladu 5 II korrus", "Uus ladu"];
+const LADUD = ["Ladu 5 I korrus", "Ladu 5 II korrus", "Ladu 6", "Ladu 14", "Muu asukoht"];
+const LADU_MUU = "Muu asukoht";
 const TYYBID = ["Koodita", "Kood ei loe", "Ei ole ERP-s", "Muu"];
 const LADUKEY = "PL_SO_ladu";
 const RE_PFX = /^[A-ZÕÄÖÜ]{2,4}$/;
@@ -604,8 +605,9 @@ function renderReg(){
       + '<button id="kChg" style="margin-top:8px">Muuda</button></div>';
     $("kSel").style.display = "block"; $("kFind").style.display = "none";
   } else { $("kSel").style.display = "none"; $("kFind").style.display = "block"; }
-  const muu = reg.tyyp === "Muu";
-  $("imLbl").textContent = "4. Märkus" + (muu ? " (kohustuslik, kuna tüüp on Muu)" : " (vabatahtlik)");
+  const why = [reg.ladu === LADU_MUU ? "asukoht" : "", reg.tyyp === "Muu" ? "tüüp" : ""].filter(Boolean);
+  const muu = why.length > 0;
+  $("imLbl").textContent = "4. Märkus" + (muu ? " (kohustuslik — " + (reg.ladu === LADU_MUU ? "kirjuta, kus kaup asub" : "") + (why.length === 2 ? " ja " : "") + (reg.tyyp === "Muu" ? "mis probleem on" : "") + ")" : " (vabatahtlik)");
   $("imLbl").style.color = muu ? "var(--warn)" : "";
   $("btnReg").disabled = !invReady();
   renderMy();
@@ -631,6 +633,7 @@ async function doReg(){
   if (!reg.item){ toast("Otsi kaup või märgi tundmatuks", true); $("iq").focus(); return; }
   if (!reg.tyyp){ toast("Vali probleemi tüüp", true); return; }
   let m = $("im").value.trim();
+  if (reg.ladu === LADU_MUU && !m){ toast("Muu asukoha puhul kirjuta märkusesse, kus kaup asub", true); $("im").focus(); return; }
   if (reg.tyyp === "Muu" && !m){ toast("Tüübi Muu puhul kirjuta märkus", true); $("im").focus(); return; }
   const it = reg.item;
   if (it.unk && it.q) m = "Otsiti: " + it.q + (m ? " · " + m : "");
@@ -723,7 +726,7 @@ function goSub(s){
 // ---------- sündmused ----------
 $("sRe").onclick = () => goSub("re");
 $("sPr").onclick = () => goSub("pr");
-$("ladud").addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if (!b) return; reg.ladu = b.dataset.l; try{ localStorage.setItem(LADUKEY, reg.ladu); }catch(x){} renderReg(); });
+$("ladud").addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if (!b) return; reg.ladu = b.dataset.l; try{ localStorage.setItem(LADUKEY, reg.ladu); }catch(x){} renderReg(); if (reg.ladu === LADU_MUU) $("im").focus(); });
 $("tyybid").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (!b) return; reg.tyyp = b.dataset.t; renderReg(); if (reg.tyyp === "Muu") $("im").focus(); });
 $("kSel").addEventListener("click", e => { if (e.target.id === "kChg"){ reg.item = null; renderReg(); $("iq").focus(); } });
 let ist; $("iq").addEventListener("input", () => { clearTimeout(ist); ist = setTimeout(isearch, 150); });
